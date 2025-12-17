@@ -1,0 +1,33 @@
+server:
+  port: 8080 # Porta padrão para o serviço REST e WebSocket
+
+spring:
+  # --- Configurações do Banco de Dados (PostgreSQL/PostGIS) ---
+  datasource:
+    url: jdbc:postgresql://localhost:5433/geofence_db # Altere a porta/nome do DB conforme seu ambiente
+    username: postgres # Substitua pelo seu usuário do PostgreSQL
+    password: postgres # Substitua pela sua senha do PostgreSQL
+    driver-class-name: org.postgresql.Driver
+    # Configurações adicionais para pool de conexões (HikariCP, padrão do Spring Boot)
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  # --- Configurações do JPA e Hibernate ---
+  jpa:
+    hibernate:
+      ddl-auto: update # Estratégia de DDL: 'update' (para POC), 'none' (para produção)
+      # O dialeto é crucial para o PostGIS. Ele informa ao Hibernate como interagir com os tipos geoespaciais.
+      # Para Spring Boot 3+ (Jakarta), use este dialeto:
+      # Se usar Spring Boot 2 (Javax), use org.hibernate.spatial.dialect.postgis.PostgisDialect
+      dialect: org.hibernate.spatial.dialect.postgis.PostgisDialect
+    show-sql: false # Mude para true se quiser ver as queries SQL no console (útil para debug)
+    properties:
+      hibernate:
+        format_sql: true # Formata o SQL para melhor legibilidade no log (se show-sql: true)
+
+  # --- Configurações do WebSocket ---
+  # Não há configurações específicas obrigatórias aqui, pois a configuração do STOMP foi feita via @Configuration (WebSocketConfig.java).
+  # No entanto, podemos definir o tamanho do buffer se for necessário lidar com grandes volumes de dados.
+  # lifecycle:
+  #   timeout-millis: 60000
